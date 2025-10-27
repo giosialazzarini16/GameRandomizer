@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Randomizer Game Lists</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+/* ===== COLORS ===== */
+:root {
+  --bg-gradient: linear-gradient(135deg, #1f1c2c, #928dab);
+  --card-bg: rgba(255, 255, 255, 0.08);
+  --text-color: #bbbbbb;
+  --input-bg: rgba(73, 72, 72, 0.9);
+  --button-bg: linear-gradient(145deg, #b4a8ff, #8b82ff);
+  --button-hover: linear-gradient(145deg, #a49aff, #827aff);
+  --invert-bg: #000;
+  --invert-text: #fff;
+}
+
+body.light {
+  --bg-gradient: linear-gradient(135deg, #f7f7f7, #e6e6e6);
+  --card-bg: rgba(0, 0, 0, 0.08);
+  --text-color: #111111;
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --button-bg: linear-gradient(145deg, #b9b9b9, #a5a5a5);
+  --button-hover: linear-gradient(145deg, #969696, #8a8a8a);
+  --invert-bg: #fff;
+  --invert-text: #000;
+}
+
+/* ===== LAYOUT ===== */
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-gradient);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  color: var(--text-color);
+  transition: all 0.4s ease;
+}
+
+.container {
+  background: var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius: 20px;
+  padding: 30px;
+  width: 360px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3 {
+  margin: 10px 0;
+  text-align: center;
+}
+
+input, textarea {
+  padding: 10px;
+  margin: 8px 0;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  width: 100%;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+textarea {
+  resize: none;
+  height: 100px;
+}
+
+button {
+  padding: 10px 20px;
+  margin: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background: var(--button-bg);
+  color: var(--invert-text);
+  font-weight: bold;
+  transition: all 0.25s ease;
+}
+
+button:hover {
+  background: var(--button-hover);
+  transform: scale(1.04);
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 26px;
+  font-weight: bold;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.4s ease;
+  text-align: center;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--button-bg);
+  color: var(--invert-text);
+  border: none;
+  padding: 10px 16px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+}
+.theme-toggle:hover {
+  transform: scale(1.08);
+  background: var(--button-hover);
+}
+
+/* ===== CUSTOM DROPDOWN ===== */
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 8px 0;
+  user-select: none;
+}
+
+.custom-select {
+  background: var(--input-bg);
+  color: var(--text-color);
+  border-radius: 12px;
+  padding: 10px;
+  cursor: pointer;
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+}
+
+.select-trigger::after {
+  content: '▼';
+  float: right;
+}
+
+.options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--input-bg);
+  border-radius: 12px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  z-index: 10;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.options.open {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.option {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: rgba(255,255,255,0.2);
+}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle">🌙 Dark</button>
+
+<div class="container">
+
+  <div id="loginDiv">
+    <h2>Login / Register</h2>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button id="registerBtn">Register</button>
+    <button id="loginBtn">Login</button>
+    <div id="loginMsg"></div>
+  </div>
+
+  <div id="mainDiv" style="display:none; width:100%;">
+    <h2>Welcome, <span id="userDisplay"></span>!</h2>
+
+    <h3>Your Lists:</h3>
+    <div class="custom-select-wrapper">
+      <div class="custom-select">
+        <div class="select-trigger" id="selectTrigger">Select a list</div>
+        <div class="options" id="customOptions"></div>
+      </div>
+    </div>
+    <button id="newListBtn">New List</button>
+    <button id="deleteListBtn">Delete List</button>
+    <button id="loadListBtn">Load List</button>
+
+    <textarea id="listInput" placeholder="Enter one item per line"></textarea><br>
+    <button id="saveListBtn">Save List</button>
+    <button id="randomizeBtn">Randomize!</button>
+    <button id="logoutBtn">Logout</button>
+
+    <div id="result"></div>
+  </div>
+
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem('users')) || {};
+let currentUser = null;
+let currentListName = null;
+
+const loginDiv = document.getElementById('loginDiv');
+const mainDiv = document.getElementById('mainDiv');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+const loginMsg = document.getElementById('loginMsg');
+const userDisplay = document.getElementById('userDisplay');
+const listInput = document.getElementById('listInput');
+const resultDiv = document.getElementById('result');
+const themeToggle = document.getElementById('themeToggle');
+
+const selectTrigger = document.getElementById('selectTrigger');
+const customOptions = document.getElementById('customOptions');
+
+// --- Helpers ---
+function saveUsers() { localStorage.setItem('users', JSON.stringify(users)); }
+
+function refreshCustomDropdown() {
+  customOptions.innerHTML = '';
+  const lists = users[currentUser].lists;
+  const names = Object.keys(lists);
+  if (names.length === 0) {
+    selectTrigger.textContent = "No lists";
+    currentListName = null;
+    listInput.value = '';
+    return;
+  }
+  names.forEach(name => {
+    const div = document.createElement('div');
+    div.classList.add('option');
+    div.textContent = name;
+    div.addEventListener('click', () => {
+      currentListName = name;
+      selectTrigger.textContent = name;
+      loadList();
+      customOptions.classList.remove('open');
+    });
+    customOptions.appendChild(div);
+  });
+  if (!currentListName) {
+    currentListName = names[0];
+    selectTrigger.textContent = currentListName;
+    loadList();
+  }
+}
+
+function loadList() {
+  if (!currentListName) return;
+  const items = users[currentUser].lists[currentListName] || [];
+  listInput.value = items.join('\n');
+  resultDiv.textContent = '';
+  resultDiv.style.opacity = 0;
+}
+
+// --- Login/Register ---
+document.getElementById('registerBtn').addEventListener('click', () => {
+  const u = usernameInput.value.trim();
+  const p = passwordInput.value.trim();
+  if (!u || !p) { loginMsg.textContent = "Enter username and password."; return; }
+  if (users[u]) { loginMsg.textContent = "Username already exists!"; return; }
+  users[u] = { password: p, lists: {}, theme: "dark" };
+  saveUsers();
+  loginMsg.textContent = "Registered! You can now log in.";
+});
+
+document.getElementById('loginBtn').addEventListener('click', () => {
+  const u = usernameInput.value.trim();
+  const p = passwordInput.value.trim();
+  if (users[u] && users[u].password === p) {
+    currentUser = u;
+    loginDiv.style.display = 'none';
+    mainDiv.style.display = 'block';
+    userDisplay.textContent = u;
+    loginMsg.textContent = '';
+    refreshCustomDropdown();
+    setTheme(users[u].theme || "dark");
+  } else {
+    loginMsg.textContent = "Invalid username or password.";
+  }
+});
+
+// --- List Management ---
+document.getElementById('newListBtn').addEventListener('click', () => {
+  const name = prompt("Enter new list name:");
+  if (!name) return;
+  if (users[currentUser].lists[name]) {
+    alert("List already exists!");
+    return;
+  }
+  users[currentUser].lists[name] = [];
+  saveUsers();
+  refreshCustomDropdown();
+});
+
+document.getElementById('deleteListBtn').addEventListener('click', () => {
+  if (!currentListName) return;
+  if (confirm(`Delete list "${currentListName}"?`)) {
+    delete users[currentUser].lists[currentListName];
+    saveUsers();
+    currentListName = null;
+    refreshCustomDropdown();
+  }
+});
+
+document.getElementById('loadListBtn').addEventListener('click', loadList);
+
+document.getElementById('saveListBtn').addEventListener('click', () => {
+  if (!currentListName) return;
+  const items = listInput.value.split('\n').map(i => i.trim()).filter(i => i !== '');
+  users[currentUser].lists[currentListName] = items;
+  saveUsers();
+  alert('List saved!');
+});
+
+document.getElementById('randomizeBtn').addEventListener('click', () => {
+  if (!currentListName) return;
+  const items = users[currentUser].lists[currentListName] || [];
+  if (items.length === 0) {
+    resultDiv.textContent = "List is empty!";
+    resultDiv.style.opacity = 1;
+    return;
+  }
+  const r = Math.floor(Math.random() * items.length);
+  resultDiv.textContent = items[r];
+  resultDiv.style.opacity = 0;
+  resultDiv.style.transform = 'scale(0.7)';
+  setTimeout(() => {
+    resultDiv.style.opacity = 1;
+    resultDiv.style.transform = 'scale(1)';
+  }, 100);
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  currentUser = null;
+  currentListName = null;
+  loginDiv.style.display = 'block';
+  mainDiv.style.display = 'none';
+  usernameInput.value = '';
+  passwordInput.value = '';
+  listInput.value = '';
+  resultDiv.textContent = '';
+  resultDiv.style.opacity = 0;
+});
+
+// --- Custom dropdown trigger ---
+selectTrigger.addEventListener('click', () => {
+  customOptions.classList.toggle('open');
+});
+
+// --- Theme ---
+function setTheme(mode) {
+  document.body.className = mode === "light" ? "light" : "";
+  themeToggle.textContent = mode === "light" ? "🌙 Dark" : "☀️ Light";
+  if (currentUser && users[currentUser]) {
+    users[currentUser].theme = mode;
+    saveUsers();
+  }
+}
+
+themeToggle.addEventListener('click', () => {
+  const currentTheme = document.body.classList.contains("light") ? "light" : "dark";
+  setTheme(currentTheme === "light" ? "dark" : "light");
+});
+</script>
+</body>
+</html>
+
